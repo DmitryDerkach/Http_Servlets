@@ -34,7 +34,7 @@ public class HttpServer {
 			//step 1 handle request
 			System.out.println("Request: " + new String(inputStream.readNBytes(400)));
 			//step 2 handle response
-			byte[] body = Files.readAllBytes(Path.of("C:\\workspace\\Http-Servlets\\src\\resources\\html_example.html"));
+			byte[] body = Files.readAllBytes(Path.of("src", "resources", "html_example.html"));
 			/*creating headers*/
 			byte[] headers = String.format("HTTP/1.1 200 OK content-type: text/html content-length: %s", body.length).getBytes();
 			outputStream.write(headers);

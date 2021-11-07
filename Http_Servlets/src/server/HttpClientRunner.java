@@ -18,7 +18,8 @@ public class HttpClientRunner {
 		HttpRequest request = HttpRequest.newBuilder()
 				.uri(URI.create("http://localhost:9000"))
 				.header("content-type", "application/json")
-				.POST(HttpRequest.BodyPublishers.ofFile(Path.of("C:\\workspace\\Http-Servlets\\src\\resources\\json_example.json")))
+				.header("accept", "text/html")
+				.POST(HttpRequest.BodyPublishers.ofFile(Path.of("src", "resources", "json_example.json")))
 				.build();
 		
 		HttpResponse<String> response = 
