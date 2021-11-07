@@ -18,7 +18,7 @@ public class HttpClientRunner {
 		HttpRequest request = HttpRequest.newBuilder()
 				.uri(URI.create("http://localhost:9000"))
 				.header("content-type", "application/json")
-				.header("accept", "text/html")
+				//.header("accept", "text/html")
 				.POST(HttpRequest.BodyPublishers.ofFile(Path.of("src", "resources", "json_example.json")))
 				.build();
 		
