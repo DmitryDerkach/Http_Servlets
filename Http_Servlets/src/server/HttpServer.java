@@ -38,15 +38,13 @@ public class HttpServer {
 			//step 2 handle response
 			byte[] body = Files.readAllBytes(Path.of("src", "resources", "html_example.html"));
 			/*creating headers*/
-			byte[] headers = String.format("HTTP/1.1 200 OK \ncontent-type: text/html \ncontent-length: %s", body.length).getBytes();
+			byte[] headers = String.format("HTTP/1.1 200 OK\n"
+					+ "content-type: text/html\n"
+					+ "content-length: %d\n", body.length).getBytes();
 			outputStream.write(headers);
 			/*Заголовок и тело отделяются пустой строкой*/
 			outputStream.write(System.lineSeparator().getBytes());
 			outputStream.write(body);
-			
-			/*Почему поток пустой???*/
-			DataOutputStream temp = new DataOutputStream(outputStream);
-			System.out.println(temp.size());
 		} catch (IOException e) {
 			//log error message
 			e.printStackTrace();
