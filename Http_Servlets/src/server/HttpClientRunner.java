@@ -21,7 +21,6 @@ public class HttpClientRunner {
 				//.header("accept", "text/html")
 				.POST(HttpRequest.BodyPublishers.ofFile(Path.of("src", "resources", "json_example.json")))
 				.build();
-		
 		HttpResponse<String> response = 
 				httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 		
