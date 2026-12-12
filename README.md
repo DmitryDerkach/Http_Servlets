@@ -145,8 +145,8 @@ flowchart LR
     subgraph boot["A Spring Boot application"]
         direction LR
         T2["embedded Tomcat"] --> DS["DispatcherServlet<br/>extends HttpServlet"]
-        DS --> C1["@GetMapping(&quot;/first&quot;)"]
-        DS --> C2["@GetMapping(&quot;/download&quot;)"]
+        DS --> C1["@GetMapping(#quot;/first#quot;)"]
+        DS --> C2["@GetMapping(#quot;/download#quot;)"]
     end
     classDef tomcat fill:#E3EBFB,stroke:#1B4DB1,color:#14213D
     classDef servlet fill:#DFF2E7,stroke:#2E8B57,color:#14213D
