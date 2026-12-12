@@ -13,8 +13,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /* Описание (2026): побайтовая копия server.HttpServer - простейшего HTTP-сервера "руками" на ServerSocket.
- * В курсе dmdev пакет socket содержал примеры TCP/UDP-сокетов (например, DatagramRunner из комментария
- * в client.UrlExample), но в репозиторий они не попали - здесь осталась только копия HTTP-сервера.
+ * Рядом лежат сокетные примеры 2021 года: SocketRunner и SocketServerRunner (TCP), DatagramRunner и
+ * DatagramServerRunner (UDP): они были только в первой версии проекта и возвращены в 2026 году.
  * Подробные пояснения - в server.HttpServer. Запуск: socket.HttpServerRunner (порт 9000). */
 public class HttpServer {
 	private final int port;

@@ -5,8 +5,10 @@
 #                             and leave Tomcat running: open http://localhost:8080/ in a browser
 #   ./run.sh server [socket]  start the hand-made HttpServer on port 9000 (package server, or its copy in socket)
 #                             and send it requests from curl and the three Java clients
+#   ./run.sh sockets          the TCP and UDP socket examples (port 7777): a server and a client of each pair,
+#                             with prepared "keyboard" input (the examples read System.in)
 #   ./run.sh client           the internet examples: UrlExample get/file and HttpClientExample get (google.com)
-#   ./run.sh test             JUnit tests: servlets on an embedded Tomcat + the hand-made server (no Docker)
+#   ./run.sh test            JUnit tests: servlets on an embedded Tomcat + the hand-made server (no Docker)
 #   ./run.sh stop             stop and remove the Tomcat container
 # Only "web" needs Docker. TOMCAT_PORT=8081 ./run.sh web uses another port if 8080 is taken.
 set -euo pipefail
@@ -77,6 +79,49 @@ server() {
   cat "$log"
 }
 
+# The four examples in src/socket have port 7777 hard-coded and read the "keyboard" (System.in), so each pair is run
+# as two java processes: the server first (with its answers on stdin), then the client (with its requests on stdin).
+sockets() {
+  build compile
+  if (exec 3<>/dev/tcp/127.0.0.1/7777) 2>/dev/null; then
+    echo "Port 7777 is already in use - stop the program that listens on it first." >&2
+    exit 1
+  fi
+  local dir=Http_Servlets/target pid out rc
+
+  title "TCP: socket.SocketServerRunner answers with its own keyboard (pong1, pong2); socket.SocketRunner types ping1, ping2, stop"
+  # exec: $! must be the java process itself, so that kill stops it if the script ends early
+  (cd Http_Servlets && exec "$JAVA" "${JAVA_OPTS[@]}" -cp target/classes socket.SocketServerRunner <<< $'pong1\npong2') > "$dir/tcp-server.log" 2>&1 &
+  pid=$!
+  trap 'kill '"$pid"' 2>/dev/null || true' EXIT
+  # while the server is starting the client fails with ConnectException: only that case is retried
+  for _ in $(seq 1 50); do
+    rc=0
+    out="$(run_java socket.SocketRunner <<< $'ping1\nping2\nstop' 2>&1)" || rc=$?
+    [[ "$out" == *ConnectException* ]] || break
+    sleep 0.2
+  done
+  echo "$out"
+  [ "$rc" -eq 0 ] || { echo "socket.SocketRunner failed (exit code $rc)" >&2; exit 1; }
+  wait "$pid"
+  title "What socket.SocketServerRunner printed (its console)"
+  cat "$dir/tcp-server.log"
+
+  title "UDP: socket.DatagramServerRunner waits for one datagram; socket.DatagramRunner sends it"
+  (cd Http_Servlets && exec "$JAVA" "${JAVA_OPTS[@]}" -cp target/classes socket.DatagramServerRunner) > "$dir/udp-server.log" 2>&1 &
+  pid=$!
+  trap 'kill '"$pid"' 2>/dev/null || true' EXIT
+  # UDP has no connection: a datagram sent before the server listens is lost, so send again until the server ends
+  for _ in $(seq 1 50); do
+    run_java socket.DatagramRunner
+    sleep 0.3
+    kill -0 "$pid" 2>/dev/null || break
+  done
+  wait "$pid"
+  title "What socket.DatagramServerRunner printed (its console)"
+  cat "$dir/udp-server.log"
+}
+
 client() {
   build compile
   title "client.UrlExample get: GET https://www.google.com with URLConnection"
@@ -90,11 +135,12 @@ client() {
 case "${1:-web}" in
   web)    web ;;
   server) server "${2:-server}" ;;
+  sockets) sockets ;;
   client) client ;;
   test)   (cd Http_Servlets && ./mvnw -B test) ;;
   stop)   docker_cmd compose down ;;
   *)
-    echo "Unknown command: $1 (expected: web, server [socket], client, test, stop)" >&2
+    echo "Unknown command: $1 (expected: web, server [socket], sockets, client, test, stop)" >&2
     exit 1
     ;;
 esac

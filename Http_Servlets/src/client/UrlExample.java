@@ -78,7 +78,8 @@ public class UrlExample {
 	private static void file() throws IOException {
 		/*Работа с файлами на компьютере*/
 		// fix 2026: код был закомментирован и указывал на абсолютный путь C:\workspace\Http-Servlets\...
-		// к файлу socket/DatagramRunner.java, которого нет в репозитории. Берем файл проекта по
+		// к файлу socket/DatagramRunner.java (в 2026 он возвращён в репозиторий, но пример читает HttpServerRunner.java).
+		// Берем файл проекта по
 		// относительному пути (запуск из папки Http_Servlets)
 		URL fileChecker = new URL("file:src/socket/HttpServerRunner.java");
 		URLConnection openedConnection = fileChecker.openConnection();

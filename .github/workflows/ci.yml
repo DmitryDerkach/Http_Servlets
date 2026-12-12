@@ -45,6 +45,17 @@ jobs:
         run: ./run.sh server
       - name: The same with its copy in the socket package
         run: ./run.sh server socket
+      - name: The TCP and UDP socket examples (a server and a client of each pair)
+        run: |
+          set -euo pipefail
+          out="$(./run.sh sockets)"
+          echo "$out"
+          # output into a variable first, then grep (never "producer | grep -q" under pipefail)
+          has() { grep -qF -- "$1" <<< "$out" || { echo "::error::expected to find: $1"; exit 1; }; }
+          has "Response from server: pong1"
+          has "Response from server: pong2"
+          has "Client request ping2"
+          has "Hello from UDP client!"
       - name: Internet examples (google.com)
         run: ./run.sh client
       - name: Stop Tomcat

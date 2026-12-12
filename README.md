@@ -3,7 +3,7 @@
 [![Build, run and test](https://github.com/DmitryDerkach/Http_Servlets/actions/workflows/ci.yml/badge.svg)](https://github.com/DmitryDerkach/Http_Servlets/actions/workflows/ci.yml)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/DmitryDerkach/Http_Servlets?quickstart=1)
 
-The Java code I wrote in **November 2021** while learning how the web works under a Java application, following the **dmdev** course (2 commits: sockets and HTTP clients on 2021-11-08, servlets on 2021-11-11). It comes right after my [JDBC](https://github.com/DmitryDerkach/JDBC) practice: first a request is sent and served **by hand** over a TCP socket, then the same job is handed to **Tomcat** and **servlets** — the layer that Spring MVC and Spring Boot are built on.
+The Java code I wrote in **November 2021** while learning how the web works under a Java application, following the **dmdev** course (7 commits: the first project, *Http-Servlets*, with sockets and HTTP clients on 2021-11-07 (5 commits); the same practice created again in Eclipse as *Http_Servlets* on 2021-11-08; servlets on 2021-11-11). It comes right after my [JDBC](https://github.com/DmitryDerkach/JDBC) practice: first a request is sent and served **by hand** over a TCP socket, then the same job is handed to **Tomcat** and **servlets** — the layer that Spring MVC and Spring Boot are built on.
 
 In 2026 I fixed the bugs I found, made the commented-out exercises runnable again, added explanations to every class and packed everything into **one command**: Tomcat 9 in Docker, the hand-made server with its clients, and JUnit tests that start a real embedded Tomcat. A GitHub Actions job runs all of it on every push (see [2026 clean-up](#2026-clean-up)).
 
@@ -25,29 +25,31 @@ In 2026 I fixed the bugs I found, made the commented-out exercises runnable agai
 |---|---|---|---|
 | 1 | `URL` + `URLConnection` | `client.UrlExample` | The oldest HTTP client in Java (since 1.0). `get`: headers and body of `https://www.google.com`; `post`: sending a body (`setDoOutput(true)` *before* connecting); `file`: the same `URLConnection` reads a local file from a `file:` URL |
 | 2 | `java.net.http.HttpClient` | `client.HttpClientExample` | The Java 11 client: `HttpClient` (settings), `HttpRequest` (built with a builder), `HttpResponse` with a `BodyHandler`; `get`, and `post` with `BodyPublishers.ofFile` |
-| 3 | **A hand-made HTTP server** | `server.HttpServer`, `HttpServerRunner`, `HttpClientRunner` | HTTP is just text over TCP: a `ServerSocket` on port 9000 reads the request line, headers, empty line and body, and writes `HTTP/1.1 200 OK`, headers, an empty line and `html_example.html` back — all by hand |
-| 4 | **Servlets on Tomcat** | `servlet.FirstServlet`, `WebContent/WEB-INF/web.xml` | Tomcat does the socket and parsing work, the servlet only handles `doGet` / `doPost`: the lifecycle (`init` / `destroy`), mapping in `web.xml`, query parameters (`getParameter`, `getParameterMap`), request headers, reading a body with `getReader()` and its encoding, writing with `getWriter()` |
-| 5 | File download | `servlet.DownloadServlet` | Mapping with `@WebServlet("/download")` instead of XML; a file from the classpath (`getResourceAsStream`); `Content-Disposition: attachment` makes the browser save it |
-| 6 | WAR | `pom.xml` → `target/http-servlets.war` | The packaged web application (in 2021: exported by hand from Eclipse into `WarfileStorage/`; now built by Maven) |
+| 3 | **TCP and UDP sockets** | `socket.SocketServerRunner`, `SocketRunner`, `DatagramServerRunner`, `DatagramRunner` | The layer under HTTP, in pairs on port 7777. TCP: a `ServerSocket` waits for a client (`accept()`), a `Socket` connects, and the two send each other strings with `writeUTF` / `readUTF` until the client sends `stop`. UDP: a `DatagramSocket` receives one `DatagramPacket`; there is no connection, and a datagram sent before the server listens is simply lost. Run them with `./run.sh sockets` |
+| 4 | **A hand-made HTTP server** | `server.HttpServer`, `HttpServerRunner`, `HttpClientRunner` | HTTP is just text over TCP: a `ServerSocket` on port 9000 reads the request line, headers, empty line and body, and writes `HTTP/1.1 200 OK`, headers, an empty line and `html_example.html` back — all by hand |
+| 5 | **Servlets on Tomcat** | `servlet.FirstServlet`, `WebContent/WEB-INF/web.xml` | Tomcat does the socket and parsing work, the servlet only handles `doGet` / `doPost`: the lifecycle (`init` / `destroy`), mapping in `web.xml`, query parameters (`getParameter`, `getParameterMap`), request headers, reading a body with `getReader()` and its encoding, writing with `getWriter()` |
+| 6 | File download | `servlet.DownloadServlet` | Mapping with `@WebServlet("/download")` instead of XML; a file from the classpath (`getResourceAsStream`); `Content-Disposition: attachment` makes the browser save it |
+| 7 | WAR | `pom.xml` → `target/http-servlets.war` | The packaged web application (in 2021: exported by hand from Eclipse into `WarfileStorage/`; now built by Maven) |
 
 ```mermaid
 flowchart LR
     A["1 URLConnection<br/><i>client.UrlExample</i>"] --> B["2 HttpClient<br/><i>client.HttpClientExample</i>"]
-    B --> C["3 Hand-made server<br/><i>server.HttpServer</i>"]
-    C --> D["4 Servlets on Tomcat<br/><i>servlet.FirstServlet</i>"]
-    D --> E["5 Download<br/><i>servlet.DownloadServlet</i>"]
-    E --> F["6 WAR<br/><i>target/http-servlets.war</i>"]
+    B --> S["3 TCP and UDP sockets<br/><i>socket.SocketServerRunner</i>"]
+    S --> C["4 Hand-made server<br/><i>server.HttpServer</i>"]
+    C --> D["5 Servlets on Tomcat<br/><i>servlet.FirstServlet</i>"]
+    D --> E["6 Download<br/><i>servlet.DownloadServlet</i>"]
+    E --> F["7 WAR<br/><i>target/http-servlets.war</i>"]
     classDef client fill:#E3EBFB,stroke:#1B4DB1,color:#14213D
     classDef server fill:#FFF4D1,stroke:#E0A100,color:#14213D
     classDef servlet fill:#DFF2E7,stroke:#2E8B57,color:#14213D
     classDef war fill:#FCE4E7,stroke:#D7263D,color:#14213D
     class A,B client
-    class C server
+    class S,C server
     class D,E servlet
     class F war
 ```
 
-The package `socket` is a byte-for-byte copy of `server` (`HttpServer`, `HttpServerRunner`, `HttpClientRunner`). In the course this package held the TCP/UDP socket examples (a `DatagramRunner` is mentioned in a comment), but those files never made it into the repository. All comments in the code are in Russian, as I wrote them while watching the lessons; the `Описание (2026)` blocks at the top of every class explain what it does.
+The package `socket` holds the four TCP/UDP socket examples (lesson 3) and, next to them, a copy of `server` (`HttpServer`, `HttpServerRunner`, `HttpClientRunner`). The four examples existed only in the first version of the project (**Http-Servlets**, 2021-11-07): when I created the project again in Eclipse the next day, they were left behind. In 2026 I found that first version in an old local clone and added its history to this repository (the commits of 2021-11-07 below the merge commit in `git log --graph`), and the four files came back exactly as I wrote them, with the 2026 fixes in a separate commit. All comments in the code are in Russian, as I wrote them while watching the lessons; the `Описание (2026)` blocks at the top of every class explain what it does.
 
 ## Under the hood
 
@@ -78,13 +80,13 @@ The hand-made `server.HttpServer` (yellow) is a few dozen lines that do, very si
 
 ```mermaid
 flowchart TB
-    subgraph own["server.HttpServer (lesson 3)"]
+    subgraph own["server.HttpServer (lesson 4)"]
         direction TB
         o1["ServerSocket.accept()"] --> o2["readRequest(): bytes up to the empty line<br/>(CR LF CR LF), then Content-Length<br/>bytes of body"]
         o2 --> o3["always the same answer:<br/>html_example.html"]
         o3 --> o4["write status line, headers,<br/>empty line, body by hand"]
     end
-    subgraph tomcat["Tomcat + servlets (lessons 4-5)"]
+    subgraph tomcat["Tomcat + servlets (lessons 5-6)"]
         direction TB
         t1["Connector: accept() in a thread pool"] --> t2["Http11Processor: parse into<br/>HttpServletRequest"]
         t2 --> t3["Mapper: URL → servlet<br/>(web.xml, @WebServlet, DefaultServlet)"]
@@ -164,7 +166,7 @@ flowchart LR
 ## Repository structure
 
 ```
-run.sh, run.ps1                 # 2026: one command: web / server / client / test / stop
+run.sh, run.ps1                 # 2026: one command: web / server / sockets / client / test / stop
 docker-compose.yml              # 2026: Tomcat 9.0.123 with the application on port 8080
 .devcontainer/                  # 2026: GitHub Codespaces (JDK 17 + Docker, starts ./run.sh web)
 .github/workflows/ci.yml        # 2026: tests + every run.sh mode on Java 11, 17 and 21; publishes the page
@@ -173,9 +175,9 @@ docs/images/                    # 2026: screenshots for this README
 Http_Servlets/
 ├── src/
 │   ├── client/                 # UrlExample, HttpClientExample (lessons 1-2)
-│   ├── server/                 # HttpServer, HttpServerRunner, HttpClientRunner (lesson 3)
-│   ├── socket/                 # a copy of server/
-│   ├── servlet/                # FirstServlet, DownloadServlet (lessons 4-5)
+│   ├── server/                 # HttpServer, HttpServerRunner, HttpClientRunner (lesson 4)
+│   ├── socket/                 # the TCP/UDP examples (lesson 3) and a copy of server/
+│   ├── servlet/                # FirstServlet, DownloadServlet (lessons 5-6)
 │   └── resources/              # html_example.html (the hand-made server's answer), json_example.json
 ├── WebContent/
 │   ├── index.html              # the start page (2026: links to every servlet and two POST forms)
@@ -215,8 +217,9 @@ All commands (the same for `run.ps1`):
 | `./run.sh` or `./run.sh web` | build the WAR, (re)start Tomcat on port 8080, call every servlet | yes |
 | `./run.sh server` | start the hand-made `server.HttpServer` on port 9000, send it requests from `curl`, `HttpClientRunner`, `UrlExample post` and `HttpClientExample post`, print what the server received, stop it | no |
 | `./run.sh server socket` | the same with the copy in the `socket` package | no |
+| `./run.sh sockets` | the four socket examples in pairs on port 7777: the TCP server answers `pong1`, `pong2` from its own "keyboard" while the TCP client types `ping1`, `ping2`, `stop`; the UDP server prints the one datagram the UDP client sends | no |
 | `./run.sh client` | the internet examples: `UrlExample get`, `UrlExample file`, `HttpClientExample get` (google.com) | no |
-| `./run.sh test` | the JUnit tests (21), Tomcat embedded in the test | no |
+| `./run.sh test` | the JUnit tests (25), Tomcat embedded in the test | no |
 | `./run.sh stop` | stop and remove the Tomcat container | yes |
 
 Example — the end of `./run.sh web`:
@@ -268,6 +271,25 @@ content-type: application/json
     "glossary": {
 ...
 ```
+
+And `./run.sh sockets` — the TCP pair, then the UDP pair (each server prints what its client sent):
+
+```
+== TCP: socket.SocketServerRunner answers with its own keyboard (pong1, pong2); socket.SocketRunner types ping1, ping2, stop ==
+Response from server: pong1
+Response from server: pong2
+
+== What socket.SocketServerRunner printed (its console) ==
+Client request ping1
+Client request ping2
+
+== UDP: socket.DatagramServerRunner waits for one datagram; socket.DatagramRunner sends it ==
+
+== What socket.DatagramServerRunner printed (its console) ==
+Hello from UDP client!
+```
+
+To try a pair by hand, open two terminals in the `Http_Servlets` folder (after `./mvnw compile`): in the first run `java -cp target/classes socket.SocketServerRunner` and type the answers; in the second run `java -cp target/classes socket.SocketRunner` and type the requests (`stop` ends both). For UDP start `socket.DatagramServerRunner` first and then `socket.DatagramRunner`.
 
 ### In the browser
 
@@ -338,6 +360,7 @@ On Windows add `-Dstdout.encoding=UTF-8` to `java` if Cyrillic comes out as `???
 | `docker compose` fails to connect to Docker | Start Docker Desktop (or the Docker service) and wait until it's running. |
 | Port 8080 is already in use | Another program (often another Tomcat) listens on 8080. Use another port: `TOMCAT_PORT=8081 ./run.sh web` (PowerShell: `$env:TOMCAT_PORT = "8081"; .\run.ps1 web`), then open `http://localhost:8081/`. |
 | `Port 9000 is already in use` from `./run.sh server` | A server from an earlier run is still running (or another program): stop it. |
+| `Port 7777 is already in use` from `./run.sh sockets` | The socket examples have port 7777 hard-coded: stop the program that listens on it (an earlier run that was interrupted, for example). |
 | `./run.sh client` fails with `UnknownHostException` / a timeout | These examples go to `https://www.google.com` and need internet. `./run.sh server` does the same requests locally. |
 | `./run.sh: Permission denied` | `bash run.sh`, or `chmod +x run.sh Http_Servlets/mvnw` once. |
 | `.\run.ps1 cannot be loaded because running scripts is disabled` | Run it as `powershell -ExecutionPolicy Bypass -File .\run.ps1`. |
@@ -356,13 +379,19 @@ In 2026 I ran the original code (the server and clients directly, the servlets o
 - **`POST /first` garbled Cyrillic text:** the body was read without an encoding (ISO-8859-1 by default), so `Привет` arrived as `ÐÑÐ¸Ð²ÐµÑ`. `doPost` now calls `setCharacterEncoding("UTF-8")` first. It also returned an empty answer; now it answers with what it received.
 - **`DownloadServlet`** threw a `NullPointerException` (500) when the file was missing from the classpath; now it answers 404. The exported `archive.war` from 2021 contained an older version that used `getSystemResourceAsStream` and served an empty file.
 - **Parameters on the page are HTML-escaped:** showing them as-is would let `?param=<script>...` run in the browser.
-- **Dead code restored:** printing all request headers (now `/first?headers`), the parameter map in `doPost`, the POST from a file in `HttpClientExample` (it had a placeholder path), and reading a local file through a `file:` URL in `UrlExample` (it pointed to `C:\workspace\...`, to a file that isn't in the repository).
+- **Dead code restored:** printing all request headers (now `/first?headers`), the parameter map in `doPost`, the POST from a file in `HttpClientExample` (it had a placeholder path), and reading a local file through a `file:` URL in `UrlExample` (it pointed to `C:\workspace\...\socket\DatagramRunner.java`; the example now reads a file of the project by a relative path).
+- **The socket examples (lesson 3), which came back from the first version of the project:**
+  - **The TCP client crashed after `stop`:** the server closes the connection without an answer, and the client waited for one (`EOFException`). Now `stop` ends the client at once.
+  - **The TCP server crashed when the client just closed the connection** (no `stop`): `readUTF()` threw `EOFException`. Now it is the same as `stop`.
+  - **The TCP server crashed when it had no more answers to give:** its "keyboard" ended and `nextLine()` threw `NoSuchElementException`. Now it finishes, and the client prints `The server closed the connection`.
+  - **The client printed `Responce from Serverpong1`:** a typo and no separator. Now `Response from server: pong1`.
+  - **The UDP server printed the whole 512-byte buffer**, hundreds of NUL characters after the text (`new String(buffer)`). Now it prints only the bytes it received.
 
 **One command and tests:**
 
 - **Maven** (`pom.xml`, WAR packaging, the original Eclipse layout `src/` + `WebContent/` kept) + Maven Wrapper instead of an Eclipse project tied to a local Tomcat 8.5. Tomcat 8.5 is end-of-life; the project now runs on **Tomcat 9.0.123** (the newest line with the same `javax.servlet` API).
-- `run.sh` / `run.ps1` with the modes `web`, `server`, `client`, `test`, `stop`; Tomcat in Docker (`docker-compose.yml`).
-- **JUnit 5 tests** (21): the servlets on an **embedded Tomcat** (no Docker needed), both copies of the hand-made server through a raw socket (short request, several requests in a row, `\r\n`, the whole POST body), and the client examples against a local server. I checked with mutations that the tests fail when any of the fixes they cover is reverted (13 mutations, one per fix).
+- `run.sh` / `run.ps1` with the modes `web`, `server`, `sockets`, `client`, `test`, `stop`; Tomcat in Docker (`docker-compose.yml`).
+- **JUnit 5 tests** (25): the servlets on an **embedded Tomcat** (no Docker needed), both copies of the hand-made server through a raw socket (short request, several requests in a row, `\r\n`, the whole POST body), the client examples against a local server, and the four socket examples (each side as a separate Java process, like two terminals; they are skipped if port 7777 is busy). I checked with mutations that the tests fail when any of the fixes they cover is reverted (13 mutations, one per fix, and for the socket examples each fixed file reverted to its 2021 version).
 - **CI:** GitHub Actions runs the tests and every `run.sh` mode on Java 11, 17 and 21, and checks Tomcat's answers with `curl`.
 - **Codespaces** (`.devcontainer/`) and the **"under the hood" page** on GitHub Pages: the CI records real requests and responses from this code on every deploy (`site/capture.py`).
 - `WebContent/index.html` was only `Hello World`; it is now a start page with links to every servlet and two POST forms (the `Hello World` heading is kept).
@@ -374,7 +403,8 @@ The rest of the code is intentionally left as I wrote it in 2021.
 ### Known issues (left as-is)
 
 - The hand-made server serves **one connection at a time**: a client that connects and sends nothing blocks everybody else. A real server (like Tomcat) uses a thread pool and timeouts; for a lesson about the HTTP format it stays simple. It also understands only `Content-Length` bodies (no `Transfer-Encoding: chunked`) and always answers with the same file.
-- `socket` is a copy of `server` (see above); the hand-made server's port 9000 and the paths `src/resources/...` are hard-coded, so the programs run from the `Http_Servlets` folder.
+- Next to the four socket examples, `socket` still holds a copy of `server` (see above); the hand-made server's port 9000, the socket examples' port 7777 and the paths `src/resources/...` are hard-coded, so the programs run from the `Http_Servlets` folder.
+- The TCP socket pair serves **one client and then ends**, and the answers come from the server's keyboard, not from any logic: it is a lesson about the connection itself.
 - `UrlExample get` and `HttpClientExample get` need internet and print only the beginning of Google's page (the whole page is tens of kilobytes on one line).
 - `FirstServlet.init()` calls `config.getServletContext()` and ignores the result; a few unused imports and the IDE's `// TODO Auto-generated method stub` are still there.
 
